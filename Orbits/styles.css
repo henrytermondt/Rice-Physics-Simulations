@@ -1,0 +1,55 @@
+
+body {
+    margin: 0;
+    overflow: hidden;
+}
+
+* {
+    font-family: "Poppins";
+}
+
+canvas {
+    position: absolute;
+
+    background-color: rgb(30, 30, 30);
+}
+
+#controls {
+    position: absolute;
+
+    margin: 15px;
+}
+label {
+    color: rgb(240, 240, 240);
+
+}
+input {
+    position: relative;
+    top: 6px;
+
+    accent-color: rgb(0, 117, 255);
+
+    cursor: pointer;
+}
+
+button {
+    width: 70px;
+    height: 30px;
+
+    margin-right: 5px;
+    margin-top: 10px;
+
+    background-color: transparent;
+    color: rgb(240, 240, 240);
+
+    border-style: solid;
+    border-color: rgb(240, 240, 240);
+    border-radius: 20px;
+    border-width: 1.5px;
+
+    cursor: pointer;
+}
+
+input {
+    color-scheme: dark;
+}
