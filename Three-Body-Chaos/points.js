@@ -1,42 +1,52 @@
-const points = [];
-class Point {
-    constructor(pos, vel) {
-        this.pos = pos;
-        this.vel = vel;
-
-        this.trail = [];
+const contexts = [];
+class Context {
+    constructor() {
+        this.points = [];
     }
     update() {
-        this.pos[0] += this.vel[0] * presets[pname].dt;
-        this.pos[1] += this.vel[1] * presets[pname].dt;
-
-        const r = Math.sqrt(this.pos[0] ** 2 + this.pos[1] ** 2);
-        const mag = presets[pname].F(r);
-        this.vel[0] -= this.pos[0] / r * mag * presets[pname].dt; // Minus sign comes from line integral
-        this.vel[1] -= this.pos[1] / r * mag * presets[pname].dt;
+        for (const p of this.points) {
+            p.update();
+        }
     }
     display() {
-        if (frame % 3 == 0) {
-            this.trail.unshift([this.pos[0], this.pos[1]]);
-            if (this.trail.length > presets[pname].maxTrailLength) this.trail.pop();
+        for (const p of this.points) {
+            p.display();
         }
+    }
+}
 
-        for (let i = 0; i < this.trail.length - 1; i ++) {
-            ctx.strokeStyle = `rgba(255, 255, 255, ${1 - i / this.trail.length})`;
-            
-            ctx.beginPath();
-            if (i === 0)
-                ctx.moveTo(this.pos[0], this.pos[1]);
-            else ctx.moveTo(this.trail[i - 1][0], this.trail[i - 1][1]);
-            
-            ctx.lineTo(this.trail[i][0], this.trail[i][1]);
-            ctx.stroke();
-            ctx.closePath();
+class Point {
+    constructor(pos, vel, ctx) {
+        this.pos = pos;
+        this.ppos = [...pos];
+        this.vel = vel;
+
+        this.ctx = ctx;
+    }
+    update() {
+        this.ppos[0] = this.pos[0];
+        this.ppos[1] = this.pos[1];
+        this.pos[0] += this.vel[0] * dt;
+        this.pos[1] += this.vel[1] * dt;
+
+        for (const p of this.ctx.points) {
+            if (p === this) continue;
+
+            const dx = this.pos[0] - p.pos[0],
+                dy = this.pos[1] - p.pos[1];
+            const r = Math.sqrt(dx ** 2 + dy ** 2); // Softening to prevent unrealistic motions (partially due to integration errors)
+            const mag = C / r ** 2;
+            this.vel[0] -= dx / r * mag * dt; // Minus sign comes from line integral
+            this.vel[1] -= dy / r * mag * dt;
         }
-
+    }
+    display() {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         ctx.beginPath();
-        ctx.arc(this.pos[0], this.pos[1], 0.5, 0, 2 * Math.PI);
-        ctx.fill();
+        ctx.moveTo(this.ppos[0], this.ppos[1]);
+        ctx.lineTo(this.pos[0], this.pos[1]);
+        // ctx.arc(this.pos[0], this.pos[1], 0.001, 0, 2 * Math.PI);
+        ctx.stroke();
         ctx.closePath();
     }
 }
